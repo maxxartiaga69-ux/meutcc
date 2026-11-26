@@ -1,6 +1,8 @@
 import { db } from "../db/index.js";
 import { usersTable } from "../db/schemas/usuarios.js";
-import { eq, and, ne } from "drizzle-orm";
+import { avaliacoesTable } from "../db/schemas/avaliacoes.js";
+import { bibliotecaTable } from "../db/schemas/biblioteca.js";
+import { eq, and, ne, sql } from "drizzle-orm";
 import { HttpError } from "../utils/httpError.js";
 
 // o que o PRÓPRIO usuário pode ver
@@ -39,6 +41,30 @@ export const userService = {
       .where(eq(usersTable.username, username.toLowerCase()));
 
     return user || null;
+  },
+
+  async getStats(usuarioId) {
+    const [aval] = await db
+      .select({
+        total: sql`count(*)`.mapWith(Number),
+        media: sql`coalesce(round(avg(${avaliacoesTable.nota}), 2), 0)`.mapWith(Number),
+      })
+      .from(avaliacoesTable)
+      .where(eq(avaliacoesTable.usuarioId, usuarioId));
+
+    const porStatus = await db
+      .select({
+        status: bibliotecaTable.status,
+        total: sql`count(*)`.mapWith(Number),
+      })
+      .from(bibliotecaTable)
+      .where(eq(bibliotecaTable.usuarioId, usuarioId))
+      .groupBy(bibliotecaTable.status);
+
+    const biblioteca = { zerado: 0, jogando: 0, desejado: 0 };
+    for (const linha of porStatus) biblioteca[linha.status] = linha.total;
+
+    return { avaliacoes: aval.total, notaMedia: aval.media, biblioteca };
   },
 
   async updateProfile(id, data) {

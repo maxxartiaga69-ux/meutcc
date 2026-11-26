@@ -1,0 +1,1 @@
+ALTER TABLE "jogos" ADD COLUMN "descricao_pt" text;

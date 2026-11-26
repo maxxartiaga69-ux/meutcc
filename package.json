@@ -16,10 +16,12 @@
   
   "main": "index.js",
   "scripts": {
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
-    "dev": "node --watch index.js"
+  "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+  "dev": "node --watch index.js",
+  "seed": "node scripts/seed-rawg.js",
+  "traduzir": "node scripts/traduzir-descricoes.js"
+},
     
-  },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.0",
     "bcryptjs": "^3.0.3",

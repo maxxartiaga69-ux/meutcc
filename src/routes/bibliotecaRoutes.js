@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 
 import {
@@ -7,21 +6,16 @@ import {
   atualizarStatus,
   removerJogo,
 } from "../controllers/bibliotecaController.js";
-
-// Importe seu middleware de autenticação aqui.
-// Exemplo: import { authMiddleware } from "../middlewares/authMiddleware.js";
+import { authRequired } from "../middlewares/auth.js";
 
 const router = Router();
 
-// Adicione o middleware de autenticação antes das rotas.
-// router.use(authMiddleware);
+// todas as rotas da biblioteca exigem login
+router.use(authRequired);
 
 router.post("/", adicionarJogo);
-
 router.get("/", listarBiblioteca);
-
 router.patch("/:jogoId", atualizarStatus);
-
 router.delete("/:jogoId", removerJogo);
 
 export default router;
